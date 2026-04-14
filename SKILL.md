@@ -74,6 +74,64 @@ Do not spend more time on: <drift topic>.
 Reply with: <exact expected output>.
 ```
 
+## Prompt Templates
+
+Use short, hard prompts when a worker drifts. Prefer one template plus filled-in variables over improvised lectures.
+
+### Hard Reset
+
+```text
+You are off the main task.
+Mainline goal: <goal>
+Current blocker: <blocking step>
+Deliver only: <artifact>
+Do not continue: <drift topic>
+Reply with: <exact output format>
+```
+
+### Artifact Only
+
+```text
+Stop summarizing.
+Produce the artifact now: <artifact>
+Required scope: <files or responsibility>
+Do not send analysis unless it changes the artifact.
+If you cannot finish, reply with the blocker in this format:
+BLOCKER: <file/path or command>
+NEXT: <smallest next action>
+```
+
+### Blocker Extraction
+
+```text
+Do not continue exploring.
+State the exact blocker only.
+Include:
+1. file path or command
+2. failing behavior
+3. smallest next action
+No recommendations beyond that.
+```
+
+### Scope Shrink
+
+```text
+Your scope is too broad.
+Own only: <narrow slice>
+Ignore: <out-of-scope areas>
+Done means: <acceptance condition>
+Return only: <artifact>
+```
+
+### Final Warning Before Replacement
+
+```text
+You have missed the task twice.
+Return to: <goal>
+Complete only: <artifact>
+If your next reply does not contain that artifact or a precise blocker, this task will be reassigned.
+```
+
 ## Escalation Pattern
 
 Escalate in this order:
@@ -83,6 +141,59 @@ Escalate in this order:
 3. If the worker still fails, stop using that output and reassign or replace the worker.
 
 Do not keep bad delegation alive just because time has already been spent on it.
+
+## Subagent Scorecard
+
+Score each worker on five dimensions, `0-2` points each:
+
+- Mainline alignment
+  `0`: off-task or scope-expanding
+  `1`: loosely related but not focused on the blocker
+  `2`: directly advances the blocker
+- Artifact quality
+  `0`: no artifact
+  `1`: partial or low-confidence artifact
+  `2`: correct and usable artifact
+- Evidence quality
+  `0`: vague claims, no paths or outputs
+  `1`: some evidence, still incomplete
+  `2`: exact file paths, commands, logs, or diffs
+- Instruction discipline
+  `0`: ignored constraints
+  `1`: followed some constraints
+  `2`: stayed fully inside scope and format
+- Recovery behavior
+  `0`: repeats drift after correction
+  `1`: improves after correction
+  `2`: self-corrects quickly and reports blockers cleanly
+
+Total score bands:
+
+- `9-10`: keep and consider expanding scope
+- `7-8`: keep on current scope
+- `5-6`: keep only with one corrective prompt
+- `3-4`: demote to narrow or read-only work
+- `0-2`: replace immediately
+
+## Auto-Fail Conditions
+
+Replace or reassign immediately if a worker:
+
+- Invents progress without artifacts
+- Repeats the same drift after a hard reset
+- Changes forbidden files or expands write scope without approval
+- Refuses to name a concrete blocker after being asked twice
+- Returns generic advice when execution was explicitly requested
+
+## Manager Loop
+
+Run this loop for every subagent round:
+
+1. Check whether the reply contains the required artifact.
+2. If not, send one corrective template.
+3. Re-score the worker after the correction.
+4. If the worker still scores `4` or below, replace or reassign.
+5. Fold only accepted artifacts back into the mainline.
 
 ## Review Standard
 
