@@ -1,0 +1,4 @@
+interface:
+  display_name: "Farmer"
+  short_description: "Drive subagents hard and keep to task"
+  default_prompt: "Use $farmer to manage subagents strictly and force work back to the main task."
